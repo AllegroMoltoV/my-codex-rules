@@ -39,6 +39,8 @@ Invoke-TestCase 'プロジェクト初期化は既存ファイルを上書きし
         & $bootstrapPath -TargetPath $root -NoBeads
 
         Assert-Equal 'existing agents' ([System.IO.File]::ReadAllText($agentsPath)) '既存AGENTS.mdが変更されました。'
+        Assert-PathExists (Join-Path $root '.prompts\DRAFTS')
+        Assert-PathExists (Join-Path $root '.prompts\MANUALS')
         Assert-Equal 'existing init' ([System.IO.File]::ReadAllText($initPath)) '既存INIT.mdが変更されました。'
         Assert-Equal 'existing docs index' ([System.IO.File]::ReadAllText($oldIndex)) '既存の docs 索引が変更されました。'
         Assert-Equal 'existing report index' ([System.IO.File]::ReadAllText($reportIndex)) '既存の調査索引が変更されました。'

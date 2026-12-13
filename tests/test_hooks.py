@@ -109,7 +109,7 @@ class LintTests(unittest.TestCase):
         self.assertEqual("", result.stdout)
 
     def test_out_of_scope_and_deleted_files(self):
-        for path in (".prompts/DRAFT/ticket.md", "message.md", "other.md"):
+        for path in (".prompts/DRAFTS/ticket.md", "message.md", "other.md"):
             result = self.check(path, "値：\n", f"*** Begin Patch\n*** Add File: {path}\n+値：\n*** End Patch")
             self.assertEqual("", result.stdout)
         self.assertEqual([], LINT["findings"]({"tool_name": "apply_patch", "cwd": str(self.root),

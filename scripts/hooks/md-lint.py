@@ -124,7 +124,7 @@ def findings(data):
             if index in changed:
                 labels = [label for pattern, label in CHECKS if pattern.search(text)]
                 if labels:
-                    result.append(f"{path.relative_to(root)}:{index + 1}: {', '.join(labels)}")
+                    result.append(f"{path.relative_to(root).as_posix()}:{index + 1}: {', '.join(labels)}")
     return result
 
 

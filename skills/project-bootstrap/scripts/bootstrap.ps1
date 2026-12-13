@@ -127,6 +127,8 @@ foreach ($directory in @(
     '.prompts\PLANS',
     '.prompts\DISCUSSIONS',
     '.prompts\INSPECTIONS',
+    '.prompts\DRAFTS',
+    '.prompts\MANUALS',
     '.reports'
 )) {
     [System.IO.Directory]::CreateDirectory((Join-Path $target $directory)) | Out-Null

@@ -33,7 +33,7 @@ Beads を使わないよう利用者から指示された場合は、`-NoBeads` 
 スクリプトは次の処理だけを行う。
 
 - Git が未初期化なら `main` ブランチで初期化する
-- `.appendix`、`.tmp`、`.logs`、`.prompts` と、その標準サブディレクトリを作成する
+- `.appendix`、`.tmp`、`.logs`、`.prompts` と、その配下の `DRAFTS`、`MANUALS`、`PLANS`、`DISCUSSIONS`、`INSPECTIONS` を作成する
 - `.git/info/exclude` へ不足項目だけを追加する
 - `.reports/` の除外を実 Git で確認し、成功時だけ `.reports/INDEX.md` を作成する。既存の索引は上書きしない
 - オプトアウトされていなければ Beads を初期化する
