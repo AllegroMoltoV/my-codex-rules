@@ -89,20 +89,6 @@ if ($null -ne $state -and [System.IO.Directory]::Exists($paths.ProjectBootstrapP
 
 if (
     $null -ne $state -and
-    $null -ne $state.PSObject.Properties['japanese_technical_writing_digest'] -and
-    [System.IO.Directory]::Exists($paths.JapaneseTechnicalWritingPath)
-) {
-    $currentWritingSkillDigest = Get-TreeDigest -Path $paths.JapaneseTechnicalWritingPath
-    if ($currentWritingSkillDigest -eq [string]$state.japanese_technical_writing_digest) {
-        Remove-Item -LiteralPath $paths.JapaneseTechnicalWritingPath -Recurse -Force
-    }
-    else {
-        Write-Warning "利用者の変更を検出したためスキルを削除しません: $($paths.JapaneseTechnicalWritingPath)"
-    }
-}
-
-if (
-    $null -ne $state -and
     $null -ne $state.PSObject.Properties['technical_blog_writing_digest'] -and
     [System.IO.Directory]::Exists($paths.TechnicalBlogWritingPath)
 ) {
@@ -149,6 +135,19 @@ if ($null -ne $state -and $null -ne $state.PSObject.Properties['convention_diges
 if ($Restore) {
     Write-Warning 'セットアップ後に加えたCodex設定は、バックアップ復元により失われます。'
     Restore-BeadsBackup -ManifestPath ([string]$state.backup_manifest)
+    foreach ($skill in @(
+        @{ Path = $paths.JapaneseTechnicalWritingPath; Key = 'japanese_technical_writing_digest' }
+        @{ Path = $paths.ProjectPlanningPath; Key = 'project_planning_digest' }
+    )) {
+        $digest = $state.PSObject.Properties[$skill.Key]
+        if (-not $digest -or -not [System.IO.Directory]::Exists($skill.Path)) { continue }
+        if ((Get-TreeDigest -Path $skill.Path) -eq $digest.Value) {
+            Remove-Item -LiteralPath $skill.Path -Recurse -Force
+        }
+        else {
+            Write-Warning "利用者の変更を検出したためスキルを削除しません: $($skill.Path)"
+        }
+    }
     $state.installed = $false
     $state | Add-Member -NotePropertyName restored_at -NotePropertyValue ([DateTimeOffset]::UtcNow.ToString('o')) -Force
     Write-Utf8JsonFile -Path $paths.StatePath -InputObject $state

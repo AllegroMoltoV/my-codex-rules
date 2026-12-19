@@ -36,8 +36,17 @@ if [ -e "${AGENTS_DST}" ] && [ ! -L "${AGENTS_DST}" ] && ! cmp -s "${REPO_ROOT}/
     exit 1
   fi
 fi
-for skill_name in project-bootstrap japanese-technical-writing technical-blog-writing software-test; do
+skills=(project-bootstrap japanese-technical-writing technical-blog-writing software-test project-planning)
+for skill_name in "${skills[@]}"; do
+  if [ ! -f "${REPO_ROOT}/skills/${skill_name}/SKILL.md" ]; then
+    echo "[fail] スキルの原本がありません: ${skill_name}" >&2
+    exit 1
+  fi
   skill_dst="${SKILLS_DIR}/${skill_name}"
+  if [ "${skill_name}" = project-planning ] && [ -L "${skill_dst}" ] && [ "$(readlink "${skill_dst}")" != "${REPO_ROOT}/skills/${skill_name}" ]; then
+    echo "[fail] 別の配布元を指すリンクを保持します: ${skill_dst}" >&2
+    exit 1
+  fi
   if [ -e "${skill_dst}" ] && [ ! -L "${skill_dst}" ]; then
     echo "[fail] 既存スキルが実体ディレクトリのため変更しません: ${skill_dst}" >&2
     exit 1
@@ -83,10 +92,9 @@ if [ -s "${LOCAL_AGENTS}" ]; then
 else
   link_path "${REPO_ROOT}/rules/AGENTS.md" "${AGENTS_DST}"
 fi
-link_path "${REPO_ROOT}/skills/project-bootstrap" "${SKILLS_DIR}/project-bootstrap"
-link_path "${REPO_ROOT}/skills/japanese-technical-writing" "${SKILLS_DIR}/japanese-technical-writing"
-link_path "${REPO_ROOT}/skills/technical-blog-writing" "${SKILLS_DIR}/technical-blog-writing"
-link_path "${REPO_ROOT}/skills/software-test" "${SKILLS_DIR}/software-test"
+for skill_name in "${skills[@]}"; do
+  link_path "${REPO_ROOT}/skills/${skill_name}" "${SKILLS_DIR}/${skill_name}"
+done
 
 tmp_hooks="$(mktemp)"
 trap 'rm -f "${tmp_hooks:-}" "${tmp_config:-}"' EXIT

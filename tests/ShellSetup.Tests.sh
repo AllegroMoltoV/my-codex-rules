@@ -40,7 +40,21 @@ EOF
 chmod +x "${STUB_BIN}/codex" "${STUB_BIN}/bd"
 export PATH="${STUB_BIN}:${PATH}"
 
+planning="${HOME}/.agents/skills/project-planning"
+for target in "${TEST_ROOT}/bin" "${TEST_ROOT}/missing"; do
+  ln -s "${target}" "${planning}"
+  if bash "${REPO_ROOT}/scripts/setup-beads.sh" >/dev/null 2>&1; then
+    echo "既存の計画スキルへのリンクを拒否しませんでした" >&2
+    exit 1
+  fi
+  [ "$(readlink "${planning}")" = "${target}" ]
+  [ ! -e "${CODEX_HOME}/AGENTS.md" ]
+  unlink "${planning}"
+done
+
 bash "${REPO_ROOT}/scripts/setup-beads.sh" >/dev/null
+[ -L "${planning}" ]
+cmp "${REPO_ROOT}/skills/project-planning/SKILL.md" "${planning}/SKILL.md"
 cmp "${REPO_ROOT}/skills/technical-blog-writing/SKILL.md" "${HOME}/.agents/skills/technical-blog-writing/SKILL.md"
 [ -L "${HOME}/.agents/skills/software-test" ]
 cmp "${REPO_ROOT}/skills/software-test/SKILL.md" "${HOME}/.agents/skills/software-test/SKILL.md"

@@ -303,6 +303,41 @@ Invoke-TestCase '更新再実行の失敗は開始直前の管理状態へ戻す
     }
 }
 
+Invoke-TestCase '計画スキルの管理記録がない旧版から更新し、利用者の変更を保護する' {
+    Import-BeadsSetupModule
+    $root = New-TestDirectory
+    try {
+        $codexHome = Join-Path $root 'codex-home'
+        $fake = Join-Path $root 'fake-command.ps1'
+        [System.IO.File]::WriteAllText($fake, "Write-Output 'fake 1.0'`nexit 0`n")
+        $options = @{ HomePath = $root; CodexHome = $codexHome; BdCommand = $fake; JqCommand = $fake; CodexCommand = $fake }
+        & $setupPath @options
+        $statePath = Join-Path $codexHome 'my-codex-rules-beads/state.json'
+        $state = [System.IO.File]::ReadAllText($statePath) | ConvertFrom-Json
+        $state.PSObject.Properties.Remove('project_planning_digest')
+        Write-Utf8JsonFile -Path $statePath -InputObject $state
+        $skill = Join-Path $root '.agents/skills/project-planning'
+        $file = Join-Path $skill 'SKILL.md'
+        [System.IO.File]::WriteAllText($file, 'local')
+        $message = ''
+        try { & $setupPath @options } catch { $message = $_.Exception.Message }
+        Assert-True ($message -like '*project-planning*') '管理外の計画スキルを拒否しませんでした。'
+        Assert-Equal 'local' ([System.IO.File]::ReadAllText($file)) '管理外のスキルが変わりました。'
+        Rename-Item -LiteralPath $skill -NewName 'local-planning'
+        & $setupPath @options
+        $source = Join-Path $repoRoot 'skills/project-planning/SKILL.md'
+        Assert-Equal ([System.IO.File]::ReadAllText($source)) ([System.IO.File]::ReadAllText($file)) '旧版からの更新後に計画スキルが原本と一致しません。'
+        & $teardownPath -HomePath $root -CodexHome $codexHome -BdCommand $fake
+        & $setupPath @options
+        [System.IO.File]::WriteAllText($file, 'edited')
+        & $teardownPath -HomePath $root -CodexHome $codexHome -BdCommand $fake -Restore
+        Assert-Equal 'edited' ([System.IO.File]::ReadAllText($file)) '完全復元で編集済みの計画スキルが変わりました。'
+    }
+    finally {
+        if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force }
+    }
+}
+
 Invoke-TestCase '通常取り消し後に変更されたAGENTS.mdを再導入で上書きしない' {
     Import-BeadsSetupModule
     $root = New-TestDirectory

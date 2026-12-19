@@ -632,6 +632,7 @@ function Get-BeadsManagedPaths {
         JapaneseTechnicalWritingPath = Join-Path $resolvedHome '.agents\skills\japanese-technical-writing'
         TechnicalBlogWritingPath = Join-Path $resolvedHome '.agents\skills\technical-blog-writing'
         SoftwareTestPath = Join-Path $resolvedHome '.agents\skills\software-test'
+        ProjectPlanningPath = Join-Path $resolvedHome '.agents\skills\project-planning'
         BeadsSkillPath = Join-Path $resolvedHome '.agents\skills\beads'
     }
 }

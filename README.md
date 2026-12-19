@@ -23,7 +23,7 @@ cd my-codex-rules
 pwsh -NoProfile -File scripts/setup-beads.ps1
 ```
 
-macOS では PowerShell を追加せず、POSIX シェル版を使います。4 つのスキルはリポジトリへのシンボリックリンクで配置します。共通ルールは、PC 固有ルールがなければリンク、あれば結合した通常ファイルとして配置します。
+macOS では PowerShell を追加せず、POSIX シェル版を使います。5 つのスキルはリポジトリへのシンボリックリンクで配置します。共通ルールは、PC 固有ルールがなければリンク、あれば結合した通常ファイルとして配置します。
 
 ```bash
 git clone https://github.com/AllegroMoltoV/my-codex-rules.git
@@ -31,7 +31,7 @@ cd my-codex-rules
 bash scripts/setup-beads.sh
 ```
 
-セットアップは、共通ルール、4 つのスキル、Auto-review、Beads の Codex 統合、規約フック、記録漏れ通知フックをグローバル領域へ導入します。既存の Codex 設定は先にバックアップします。`bd`、`jq`、Python は導入しません。見つからない場合は変更前に中止します。
+セットアップは、共通ルール、5 つのスキル、Auto-review、Beads の Codex 統合、規約フック、記録漏れ通知フックをグローバル領域へ導入します。既存の Codex 設定は先にバックアップします。`bd`、`jq`、Python は導入しません。見つからない場合は変更前に中止します。
 
 非空の `$CODEX_HOME/AGENTS.override.md` がある場合、Codex は同じ階層の `AGENTS.md` を読み込みません。セットアップは無効な導入を成功扱いにせず、設定変更前に停止します。override の内容を共通ルールへ統合する、または一時的に退避してから再実行してください。0 バイトの override は Codex が読み飛ばすため停止対象ではありません。
 
@@ -73,6 +73,7 @@ PC 固有ルールを解除する場合は、`AGENTS.local.md` を空にする�
 | `skills/project-bootstrap/` | INIT から呼び出すプロジェクト初期セットアップスキル |
 | `skills/japanese-technical-writing/` | README、設計書、報告書などの日本語技術文書を作成、改稿するスキル |
 | `skills/technical-blog-writing/` | 技術ブログの執筆戦略、初稿、改稿、校正に使うスキル |
+| `skills/project-planning/` | 計画の作成・保存、反証、手順の見直し、承認に使うスキル |
 | `skills/software-test/` | テストの対象、アクセス権限の境界、フィクスチャ、テストランナー移行の検証を定めるスキル |
 | `scripts/setup-beads.ps1` | 共通ルール、スキル、Beads 統合、通知フックの導入 |
 | `scripts/setup-beads.sh` | macOS 向けの標準セットアップ。PC 固有ルールの結合にも対応 |
@@ -98,7 +99,7 @@ Beads の公式フックを呼ぶ子プロセスでは、`BD_NO_GIT_OPS` が未�
 
 ## 補足
 
-本リポジトリで最新を取り込んだ後、初回と同じ OS 別セットアップを実行し、新しい Codex セッションを開始してください。PC 固有ルールがある場合、`git pull` だけでは生成済み `AGENTS.md` は更新されません。
+本リポジトリの更新直後に初回と同じ OS 別セットアップを実行し、新しい Codex セッションを開始してください。macOS で共通ルールをリンクしている場合、`git pull` で共通ルールが更新されても、新しいスキルのリンクはセットアップまで作成されません。PC 固有ルールがある場合も、生成済みの `AGENTS.md` を更新するためにセットアップが必要です。
 
 Windows:
 
@@ -122,7 +123,7 @@ PowerShell 版は、導入後に出力の `AGENTS.md` やスキルが直接変�
 
 このリポジトリも Beads で管理します。`.beads-optout` は置かず、計画、実行状態、ブロッカーを Beads に記録します。`.beads/` は進捗データを含むため、取り消し処理や一時ファイル削除の対象にしません。
 
-通常の取り消しでは共通ルールと Codex 設定を残します。Beads 統合、規約・通知フック、4 つのスキルだけを削除する場合は、次を実行します。
+通常の取り消しでは共通ルールと Codex 設定を残します。計画作成に必要な `project-planning` と `japanese-technical-writing` も残します。Beads 統合、規約・通知フック、残りの 3 つのスキルを削除するには、次を実行します。
 
 ```powershell
 pwsh -NoProfile -File scripts/teardown-beads.ps1
@@ -172,6 +173,7 @@ MIT License です。詳細は [LICENSE](LICENSE) を参照してください。
 
 | バージョン | 日付 | 内容 |
 |---|---|---|
+| v1.25.0 | 2026-12-19 | 計画作成を `project-planning` スキルに移した。反証後に要件と手順を対応付け、明らかに過剰な手順を省き、重複する手順を統合する規則を追加 |
 | v1.24.0 | 2026-12-13 | Claude Code 版 v3.2.0 までの変更を反映。ファイルの配置と命名、判断の根拠、前提変更時の見直しを整理し、旧配置の検出を追加 |
 | v1.23.0 | 2026-11-18 | Claude Code 版 v2.28.0 を反映。調査レポートと保存用ログ、索引を Git 追跡対象外の `.reports/` へ移し、初期設定と除外確認を更新。既存の追跡済みレポートも公開対象から外した。過去の Git 履歴は維持する |
 | v1.22.0 | 2026-11-10 | Claude Code 版 v2.27.0 を反映。比較結果の文書化前に比較の組み合わせと結果をそろえ、欠けを明記する規則を追加。計画した比較の欠けを埋める検証を範囲拡大から除いた |

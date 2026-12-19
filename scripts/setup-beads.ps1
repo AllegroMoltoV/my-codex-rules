@@ -208,6 +208,7 @@ $sourceSkillPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'skills\project-
 $sourceWritingSkillPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'skills\japanese-technical-writing'
 $sourceBlogSkillPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'skills\technical-blog-writing'
 $sourceTestSkillPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'skills\software-test'
+$sourcePlanningSkillPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'skills\project-planning'
 $sourceNudgePath = Join-Path $PSScriptRoot 'beads-stop-nudge.ps1'
 if (-not [System.IO.File]::Exists($sourceRulesPath)) {
     throw "グローバルルールがありません: $sourceRulesPath"
@@ -223,6 +224,9 @@ if (-not [System.IO.Directory]::Exists($sourceBlogSkillPath)) {
 }
 if (-not [System.IO.Directory]::Exists($sourceTestSkillPath)) {
     throw "software-testスキルがありません: $sourceTestSkillPath"
+}
+if (-not [System.IO.File]::Exists((Join-Path $sourcePlanningSkillPath 'SKILL.md'))) {
+    throw "project-planningスキルがありません: $sourcePlanningSkillPath"
 }
 if (-not [System.IO.File]::Exists($sourceNudgePath)) {
     throw "記録漏れ通知スクリプトがありません: $sourceNudgePath"
@@ -313,6 +317,16 @@ if ([System.IO.Directory]::Exists($paths.SoftwareTestPath)) {
         throw "既存のsoftware-testスキルは管理対象と確認できないため変更しません: $($paths.SoftwareTestPath)"
     }
 }
+$expectedPlanningSkillDigest = if (
+    $null -ne $previousState -and
+    $null -ne $previousState.PSObject.Properties['project_planning_digest']
+) { [string]$previousState.project_planning_digest } else { $null }
+if ([System.IO.Directory]::Exists($paths.ProjectPlanningPath)) {
+    $existingPlanningSkillDigest = Get-TreeDigest -Path $paths.ProjectPlanningPath
+    if ([string]::IsNullOrWhiteSpace($expectedPlanningSkillDigest) -or $existingPlanningSkillDigest -ne $expectedPlanningSkillDigest) {
+        throw "既存のproject-planningスキルは管理対象と確認できないため変更しません: $($paths.ProjectPlanningPath)"
+    }
+}
 
 $conventionPath = Join-Path $paths.RuntimeRoot 'hooks'
 $expectedConventionDigest = if ($null -ne $previousState -and $null -ne $previousState.PSObject.Properties['convention_digest']) { [string]$previousState.convention_digest } else { $null }
@@ -332,6 +346,7 @@ $treeSnapshots = @(
     New-TreeSnapshot -Path $paths.JapaneseTechnicalWritingPath -SnapshotRoot $rollbackRoot -Name 'japanese-technical-writing'
     New-TreeSnapshot -Path $paths.TechnicalBlogWritingPath -SnapshotRoot $rollbackRoot -Name 'technical-blog-writing'
     New-TreeSnapshot -Path $paths.SoftwareTestPath -SnapshotRoot $rollbackRoot -Name 'software-test'
+    New-TreeSnapshot -Path $paths.ProjectPlanningPath -SnapshotRoot $rollbackRoot -Name 'project-planning'
 )
 $wasInstalled = (
     $null -ne $previousState -and
@@ -380,6 +395,7 @@ try {
     $writingSkillDigest = Copy-OwnedTree -Source $sourceWritingSkillPath -Destination $paths.JapaneseTechnicalWritingPath -ExpectedDigest $expectedWritingSkillDigest
     $blogSkillDigest = Copy-OwnedTree -Source $sourceBlogSkillPath -Destination $paths.TechnicalBlogWritingPath -ExpectedDigest $expectedBlogSkillDigest
     $testSkillDigest = Copy-OwnedTree -Source $sourceTestSkillPath -Destination $paths.SoftwareTestPath -ExpectedDigest $expectedTestSkillDigest
+    $planningSkillDigest = Copy-OwnedTree -Source $sourcePlanningSkillPath -Destination $paths.ProjectPlanningPath -ExpectedDigest $expectedPlanningSkillDigest
     $state = [pscustomobject]@{
         version = 4
         installed = $true
@@ -395,6 +411,7 @@ try {
         japanese_technical_writing_digest = $writingSkillDigest
         technical_blog_writing_digest = $blogSkillDigest
         software_test_digest = $testSkillDigest
+        project_planning_digest = $planningSkillDigest
         dependency_versions = $versions
     }
     Write-Utf8JsonFile -Path $paths.StatePath -InputObject $state
@@ -439,7 +456,7 @@ if ([System.IO.Directory]::Exists($rollbackRoot)) {
     Remove-Item -LiteralPath $rollbackRoot -Recurse -Force
 }
 
-Write-Host '共通ルール、4つのスキル、Auto-review、BeadsのCodex統合を設定しました。'
+Write-Host '共通ルール、5つのスキル、Auto-review、BeadsのCodex統合を設定しました。'
 Write-Host "bd: $($versions.bd)"
 Write-Host "jq: $($versions.jq)"
 Write-Host "codex: $($versions.codex)"
